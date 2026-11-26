@@ -1,5 +1,6 @@
 import { MAX_SECONDS, createSession, reconcile } from "./session";
 import type { Session } from "./session";
+import { androidBridge } from "./android";
 export const STORAGE_KEY = "tick-tea:v2";
 export interface Settings {
   sound: boolean;
@@ -91,14 +92,20 @@ export function decodeState(raw: string | null, now = Date.now()): SavedState {
 }
 export function loadState(): SavedState {
   try {
-    return decodeState(sessionStorage.getItem(STORAGE_KEY));
+    const android = androidBridge();
+    return decodeState(
+      android ? android.loadState() : sessionStorage.getItem(STORAGE_KEY),
+    );
   } catch {
     return defaults();
   }
 }
 export function saveState(state: SavedState): boolean {
   try {
-    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    const serialized = JSON.stringify(state);
+    const android = androidBridge();
+    if (android) return android.saveState(serialized);
+    sessionStorage.setItem(STORAGE_KEY, serialized);
     return true;
   } catch {
     return false;

@@ -2,11 +2,12 @@ import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
 
-export default defineConfig({
-  base: process.env.VITE_BASE_PATH || "/",
+export default defineConfig(({ mode }) => ({
+  base: mode === "android" ? "/" : process.env.VITE_BASE_PATH || "/",
   plugins: [
     react(),
     VitePWA({
+      disable: mode === "android",
       registerType: "autoUpdate",
       includeAssets: [
         "manifest.en.webmanifest",
@@ -56,4 +57,4 @@ export default defineConfig({
     }),
   ],
   test: { environment: "node", include: ["src/**/*.test.{ts,tsx}"] },
-});
+}));

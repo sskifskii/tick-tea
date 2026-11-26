@@ -4,11 +4,18 @@ import type { SessionAction } from "../lib/session";
 import { loadState, saveState } from "../lib/storage";
 import type { SavedState, Settings } from "../lib/storage";
 import { completionFeedback } from "../lib/feedback";
+import { androidBridge } from "../lib/android";
 
 export function useTeaSession() {
   const [state, setState] = useState<SavedState>(loadState);
   const ref = useRef(state);
   const [storageAvailable, setStorageAvailable] = useState(true);
+  useEffect(() => {
+    // A timer may have finished while the Android process was stopped.
+    if (androidBridge() && ref.current.session.status === "completed") {
+      setStorageAvailable(saveState(ref.current));
+    }
+  }, []);
   const commit = useCallback((next: SavedState) => {
     ref.current = next;
     setState(next);

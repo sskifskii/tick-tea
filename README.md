@@ -46,6 +46,12 @@ npm run preview   # Preview the production build
 
 Pull requests and [issues](https://github.com/sskifskii/tick-tea/issues) are welcome. See [AGENTS.md](AGENTS.md) for repository guidelines.
 
+## Android APK
+
+With npm dependencies installed, set `ANDROID_HOME` to an Android SDK with Platform 35 and Build Tools 35.0.0. Run `./android/build.sh` with a JDK and `zip` available on your `PATH`.
+
+The script creates `android/build/tick-tea.apk`, a debug-signed APK for Android 8.0 and later. Keep the generated `android/build/debug.keystore` to install updates over your existing build. Android keeps the infusion history and the timer state on the device until you confirm **End tea session**. A running timer includes time spent away from the app, while a paused timer retains its remaining time.
+
 ## Deployment
 
 Serve `dist/` on any static host. For subpath hosting, build with:

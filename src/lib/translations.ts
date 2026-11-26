@@ -7,6 +7,8 @@ export const translations = {
   "Настройки приложения": "App settings",
   "Браузер не разрешает сохранить сессию. Не закрывайте вкладку во время чаепития.":
     "Your browser cannot save this session. Keep this tab open while you enjoy your tea.",
+  "Не удалось сохранить сессию на устройстве. Держите приложение открытым до конца чаепития.":
+    "The session could not be saved on this device. Keep the app open until you finish your tea.",
   "Пролив {infusion} завершён. Можно разливать чай.":
     "Infusion {infusion} complete. Your tea is ready to pour.",
   "Ваш тихий уголок": "Your quiet corner",
@@ -20,6 +22,8 @@ export const translations = {
   "Вибрация завершения": "Completion vibration",
   "В свёрнутой вкладке браузер может задержать сигнал. При возвращении время и состояние пролива восстановятся.":
     "Your browser may delay alerts in a background tab. The timer and infusion status will catch up when you return.",
+  "После закрытия приложения история и время пролива сохраняются. Сигнал завершения работает, пока приложение открыто.":
+    "Infusion history and timer state are saved when you close the app. Completion alerts work while the app is open.",
   "Ваш ритуал всегда рядом": "Your ritual, always close",
   "Место для чая на вашем экране": "A place for tea on your home screen",
   "Приложение уже открыто в самостоятельном режиме.":
@@ -59,6 +63,7 @@ export const translations = {
   Пролив: "Infusion",
   "Сохраняется в этой вкладке до её закрытия":
     "Saved in this tab until you close it",
+  "Сохраняется до завершения чаепития": "Saved until you end the tea session",
   "Шаг между проливами": "Time added per infusion",
   "Время вашего пролива": "Your infusion time",
   "Этот шаг автоматически прибавляется к времени предыдущего пролива. Укажите 0 для одинаковой длительности.":

@@ -19,6 +19,7 @@ import { useTeaSession } from "./hooks/useTeaSession";
 import { Brewing } from "./components/Brewing";
 import { Modal } from "./components/Modal";
 import { unlockAudio } from "./lib/feedback";
+import { androidBridge } from "./lib/android";
 
 interface InstallEvent extends Event {
   prompt: () => Promise<void>;
@@ -36,11 +37,13 @@ export default function App() {
 function AppContent() {
   const { language, setLanguage, t } = useLanguage();
   const controller = useTeaSession();
+  const android = Boolean(androidBridge());
+  const canVibrate = android || "vibrate" in navigator;
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [install, setInstall] = useState<InstallEvent | null>(null);
   const [online, setOnline] = useState(navigator.onLine);
   const [installed, setInstalled] = useState(
-    window.matchMedia("(display-mode: standalone)").matches,
+    android || window.matchMedia("(display-mode: standalone)").matches,
   );
   useEffect(() => {
     const capture = (event: Event) => {
@@ -108,7 +111,9 @@ function AppContent() {
         {!controller.storageAvailable && (
           <div className="storage-warning" role="status">
             {t(
-              "Браузер не разрешает сохранить сессию. Не закрывайте вкладку во время чаепития.",
+              android
+                ? "Не удалось сохранить сессию на устройстве. Держите приложение открытым до конца чаепития."
+                : "Браузер не разрешает сохранить сессию. Не закрывайте вкладку во время чаепития.",
             )}
           </div>
         )}
@@ -189,7 +194,7 @@ function AppContent() {
               <div>
                 <strong>{t("Вибрация")}</strong>
                 <small>
-                  {"vibrate" in navigator
+                  {canVibrate
                     ? t("Тихое напоминание в ладони")
                     : t("Недоступна в этом браузере")}
                 </small>
@@ -199,7 +204,7 @@ function AppContent() {
                 role="switch"
                 aria-checked={controller.settings.vibration}
                 aria-label={t("Вибрация завершения")}
-                disabled={!("vibrate" in navigator)}
+                disabled={!canVibrate}
                 onClick={() =>
                   controller.setSettings({
                     ...controller.settings,
@@ -212,7 +217,9 @@ function AppContent() {
             </div>
             <p className="settings-note">
               {t(
-                "В свёрнутой вкладке браузер может задержать сигнал. При возвращении время и состояние пролива восстановятся.",
+                android
+                  ? "После закрытия приложения история и время пролива сохраняются. Сигнал завершения работает, пока приложение открыто."
+                  : "В свёрнутой вкладке браузер может задержать сигнал. При возвращении время и состояние пролива восстановятся.",
               )}
             </p>
             <div className="install-panel">

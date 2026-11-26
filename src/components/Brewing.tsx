@@ -17,6 +17,7 @@ import { MAX_SECONDS, MIN_SECONDS, nextDuration } from "../lib/session";
 import { Timer } from "./Timer";
 import { Modal } from "./Modal";
 import { unlockAudio } from "../lib/feedback";
+import { androidBridge } from "../lib/android";
 
 export function Brewing({
   session,
@@ -234,7 +235,11 @@ export function Brewing({
               )}
               <div className="history-foot">
                 <span className="status-dot" />{" "}
-                {t("Сохраняется в этой вкладке до её закрытия")}
+                {t(
+                  androidBridge()
+                    ? "Сохраняется до завершения чаепития"
+                    : "Сохраняется в этой вкладке до её закрытия",
+                )}
               </div>
             </section>
           </div>

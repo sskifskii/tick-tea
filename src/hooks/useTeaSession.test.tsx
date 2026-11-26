@@ -14,7 +14,81 @@ beforeEach(() => {
 });
 afterEach(() => {
   cleanup();
+  vi.unstubAllGlobals();
   vi.useRealTimers();
+});
+
+describe("Android session persistence", () => {
+  it("keeps history and a running, paused, or completed timer across launches", () => {
+    let saved: string | null = null;
+    vi.stubGlobal("TickTeaAndroid", {
+      loadState: () => saved,
+      saveState: (value: string) => {
+        saved = value;
+        return true;
+      },
+      vibrate: vi.fn(),
+    });
+
+    const first = renderHook(useTeaSession);
+    act(() => {
+      first.result.current.dispatch({ type: "set-duration", seconds: 2 });
+      first.result.current.dispatch({ type: "start", now: Date.now() });
+    });
+    act(() => vi.advanceTimersByTime(2000));
+    act(() => {
+      first.result.current.dispatch({ type: "next" });
+      first.result.current.dispatch({ type: "start", now: Date.now() });
+    });
+    first.unmount();
+    expect(sessionStorage.getItem(STORAGE_KEY)).toBeNull();
+
+    vi.setSystemTime(104000);
+    const reopened = renderHook(useTeaSession);
+    expect(reopened.result.current.session).toMatchObject({
+      status: "running",
+      endsAt: 109000,
+      history: [{ number: 1, duration: 2 }],
+    });
+    act(() =>
+      reopened.result.current.dispatch({ type: "pause", now: Date.now() }),
+    );
+    reopened.unmount();
+
+    vi.setSystemTime(200000);
+    const paused = renderHook(useTeaSession);
+    expect(paused.result.current.session).toMatchObject({
+      status: "paused",
+      remainingMs: 5000,
+      history: [{ number: 1, duration: 2 }],
+    });
+    act(() =>
+      paused.result.current.dispatch({ type: "start", now: Date.now() }),
+    );
+    paused.unmount();
+
+    vi.setSystemTime(206000);
+    const completed = renderHook(useTeaSession);
+    expect(completed.result.current.session).toMatchObject({
+      status: "completed",
+      remainingMs: 0,
+      history: [
+        { number: 1, duration: 2 },
+        { number: 2, duration: 7 },
+      ],
+    });
+    expect(JSON.parse(saved!).session.status).toBe("completed");
+    act(() => completed.result.current.endSession());
+    completed.unmount();
+
+    const reset = renderHook(useTeaSession);
+    expect(reset.result.current.session).toMatchObject({
+      status: "idle",
+      infusion: 1,
+      duration: 30,
+      history: [],
+    });
+  });
 });
 
 describe("live session management", () => {

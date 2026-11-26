@@ -4,7 +4,7 @@ import hooks from "eslint-plugin-react-hooks";
 import refresh from "eslint-plugin-react-refresh";
 import tseslint from "typescript-eslint";
 export default tseslint.config(
-  { ignores: ["dist", "node_modules", "tmp"] },
+  { ignores: ["dist", "node_modules", "tmp", "android/build/"] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {

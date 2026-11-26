@@ -1,4 +1,5 @@
 import type { Settings } from "./storage";
+import { androidBridge } from "./android";
 let context: AudioContext | null = null;
 export function unlockAudio() {
   try {
@@ -9,9 +10,11 @@ export function unlockAudio() {
   }
 }
 export function completionFeedback(settings: Settings) {
-  if (settings.vibration && "vibrate" in navigator) {
+  if (settings.vibration) {
     try {
-      navigator.vibrate([80, 80, 120]);
+      const android = androidBridge();
+      if (android) android.vibrate();
+      else navigator.vibrate?.([80, 80, 120]);
     } catch {
       /* The platform may restrict this API. */
     }
